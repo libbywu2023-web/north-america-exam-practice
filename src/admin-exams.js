@@ -968,18 +968,18 @@ async function translateMissingExamQuestions(id, request, env) {
   `).bind(id, language, language, requested).all();
   const ids = (candidates.results || []).map(row => row.id);
   if (!ids.length) return jsonResponse({ processed_questions: 0, translated_texts: 0, complete: true });
-  const placeholders = ids.map(() => '?').join(',');
+
   const [questions, options] = await Promise.all([
     env.DB.prepare(`SELECT q.id, src.question_text, src.explanation
       FROM questions q JOIN question_translations src ON src.question_id = q.id AND src.language_code = 'en'
       LEFT JOIN question_translations dest ON dest.question_id = q.id AND dest.language_code = ?
-      WHERE q.id IN (${placeholders}) AND dest.question_id IS NULL ORDER BY q.id`)
-      .bind(language, ...ids).all(),
+      WHERE q.id IN (SELECT value FROM json_each(?)) AND dest.question_id IS NULL ORDER BY q.id`)
+      .bind(language, JSON.stringify(ids)).all(),
     env.DB.prepare(`SELECT o.id, src.option_text FROM question_options o
       JOIN option_translations src ON src.option_id = o.id AND src.language_code = 'en'
       LEFT JOIN option_translations dest ON dest.option_id = o.id AND dest.language_code = ?
-      WHERE o.question_id IN (${placeholders}) AND dest.option_id IS NULL ORDER BY o.id`)
-      .bind(language, ...ids).all()
+      WHERE o.question_id IN (SELECT value FROM json_each(?)) AND dest.option_id IS NULL ORDER BY o.id`)
+      .bind(language, JSON.stringify(ids)).all()
   ]);
   const qrows = questions.results || [];
   const orows = options.results || [];

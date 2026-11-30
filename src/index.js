@@ -405,15 +405,15 @@ async function api(request, env) {
           .slice(0, perSet);
       }
       if (!ids.length) return json({ questions: [], question_count: perSet });
-      const placeholders = ids.map(() => "?").join(",");
+
       const result = await env.DB.prepare(`
         SELECT q.id, q.difficulty, COALESCE(tt.name,'General') AS topic_name,
                qt.question_text FROM questions q
         JOIN question_translations qt ON qt.question_id=q.id AND qt.language_code=?
         LEFT JOIN topics t ON t.id=q.topic_id
         LEFT JOIN topic_translations tt ON tt.topic_id=t.id AND tt.language_code=?
-        WHERE q.exam_id=? AND q.status='published' AND q.id IN (${placeholders})
-      `).bind(lang,lang,exam.id,...ids).all();
+        WHERE q.exam_id=? AND q.status='published' AND q.id IN (SELECT value FROM json_each(?))
+      `).bind(lang,lang,exam.id,JSON.stringify(ids)).all();
       const byId = new Map((result.results || []).map(q => [String(q.id),q]));
       rows = ids.map(id => byId.get(String(id))).filter(Boolean);
     } else {
@@ -421,19 +421,19 @@ async function api(request, env) {
     }
     if (!rows.length) return json({ questions: [], question_count: perSet });
     const ids = rows.map(q => q.id);
-    const placeholders = ids.map(() => "?").join(",");
+
     const [optionResult,imageResult] = await Promise.all([
       env.DB.prepare(`
         SELECT qo.question_id,qo.id,qo.option_key,qo.sort_order,ot.option_text
         FROM question_options qo JOIN option_translations ot
           ON ot.option_id=qo.id AND ot.language_code=?
-        WHERE qo.question_id IN (${placeholders})
+        WHERE qo.question_id IN (SELECT value FROM json_each(?))
         ORDER BY qo.question_id,qo.sort_order
-      `).bind(lang,...ids).all(),
+      `).bind(lang,JSON.stringify(ids)).all(),
       env.DB.prepare(`
         SELECT question_id,image_url,alt_text,sort_order FROM question_images
-        WHERE question_id IN (${placeholders}) ORDER BY question_id,sort_order
-      `).bind(...ids).all()
+        WHERE question_id IN (SELECT value FROM json_each(?)) ORDER BY question_id,sort_order
+      `).bind(JSON.stringify(ids)).all()
     ]);
     const options=new Map(),images=new Map();
     for(const o of optionResult.results || []) {
