@@ -14,7 +14,7 @@ let perSetCount = null;
 function updatePerSet() {
   const label = document.querySelector("#practice-per-set");
   if (!label || topic || !questions.length) return;
-  label.textContent = practiceLabels.perSet(perSetCount || questions.length);
+  label.textContent = practiceLabels.perSet(questions.length);
   label.hidden = false;
 }
 function renderExamRegion(examInfo) {
@@ -404,20 +404,21 @@ function renderQuestionImages(images = []) {
 }
 
 function renderQuestionNavigator(followCurrent = true) {
-  const completedCount = questions.filter(q => {
-    const result = answerResults.get(String(q.id))
-      || answerResults.get(q.id);
-    return result?.submitted === true;
-  }).length;
-
-  document.querySelector("#counter").textContent =
-    `${t.completed} ${completedCount}/${questions.length}`;
-  const position = document.querySelector("#practice-question-position");
-  if (position) position.textContent = practiceLabels.position(index + 1, questions.length);
+  const { completed, required, unlocked, percent } = practiceProgress();
+  document.querySelector("#counter").textContent = `${t.completed} ${completed}/${questions.length}`;
+  const percentLabel = document.querySelector("#practice-percent");
+  percentLabel.textContent = `${percent}%`;
+  percentLabel.classList.toggle("is-unlocked", unlocked);
   const fill = document.querySelector("#practice-progress-fill");
-  if (fill) fill.style.width = `${questions.length ? completedCount / questions.length * 100 : 0}%`;
-  const track = document.querySelector(".practice-progress-track");
-  if (track) track.setAttribute("aria-valuenow", String(questions.length ? Math.round(completedCount / questions.length * 100) : 0));
+  fill.style.width = `${questions.length ? completed / questions.length * 100 : 0}%`;
+  fill.classList.toggle("is-unlocked", unlocked);
+  document.querySelector(".practice-progress-track").setAttribute("aria-valuenow", String(percent));
+  const another = document.querySelector("#another-set");
+  another.hidden = Boolean(topic) || !questions.length;
+  another.disabled = isLoadingSet || submitting || !unlocked;
+  document.querySelector("#another-set-label").textContent = unlocked
+    ? ({en:"Try Another Set",fr:"Essayer une autre série","zh-CN":"再做一组新题","zh-TW":"再做一組新題"})[lang]
+    : remainingSetLabel(required - completed);
   updatePerSet();
 
   navContainer.replaceChildren();
@@ -429,7 +430,7 @@ function renderQuestionNavigator(followCurrent = true) {
     navContainer.clientWidth || navContainer.parentElement.clientWidth || 360;
 
   const visibleCount = isMobile
-    ? 11
+    ? Math.max(3, Math.min(11, Math.floor((availableWidth - 76) / 33)))
     : Math.max(11, Math.floor((availableWidth - 76) / 33));
 
   const maxStart = Math.max(0, questions.length - visibleCount);
@@ -515,15 +516,10 @@ function render() {
     || answerResults.get(q.id);
   const savedAnswer = savedResult?.selectedOptionId;
 
+  submitting = false;
   renderQuestionNavigator();
-  const another = document.querySelector("#another-set");
   const setActions = document.querySelector("#practice-set-actions");
   if (setActions) setActions.hidden = Boolean(topic) || !questions.length;
-  if (another) {
-    const complete = questions.length > 0 && questions.every(q =>
-      (answerResults.get(String(q.id)) || answerResults.get(q.id))?.submitted);
-    another.disabled = isLoadingSet || !complete;
-  }
   const setLabel = document.querySelector("#set-label");
   if (setLabel) setLabel.textContent = topic ? "" :
     ({fr:`Série ${setNumber}`,en:`Set ${setNumber}`,"zh-CN":`第 ${setNumber} 组`,"zh-TW":`第 ${setNumber} 組`}[lang]);
@@ -599,12 +595,13 @@ rootOptions.addEventListener("change", async event => {
 
   if (
     !selected.matches('input[name="answer"]') ||
-    submitting
+    submitting || isLoadingSet
   ) return;
   const q = questions[index];
   const previousResult = answerResults.get(String(q.id))
     || answerResults.get(q.id);
   submitting = true;
+  document.querySelector("#another-set").disabled = true;
 
   answerResults.set(String(q.id), {
     selectedOptionId: Number(selected.value),
@@ -707,18 +704,30 @@ document.querySelector("#retry").addEventListener("click", () => {
   savePracticeState();
   render();
 });
-// A new set is available only after every question has been answered.
+// Count unique submitted questions, irrespective of correctness.
+function practiceProgress() {
+  const total = questions.length;
+  const completed = new Set(questions.filter(q =>
+    (answerResults.get(String(q.id)) || answerResults.get(q.id))?.submitted === true
+  ).map(q => String(q.id))).size;
+  const required = Math.ceil(total * 0.8);
+  return { completed, required, unlocked: total > 0 && completed >= required,
+    percent: total ? Math.floor(completed * 100 / total) : 0 };
+}
+function remainingSetLabel(n) {
+  return ({en: `Answer ${n} more ${n === 1 ? "question" : "questions"} to unlock the next set.`,
+    fr: `Répondez à encore ${n} ${n === 1 ? "question" : "questions"} pour débloquer la série suivante.`,
+    "zh-CN": `再完成 ${n} 道题，即可解锁下一组新题。`,
+    "zh-TW": `再完成 ${n} 道題，即可解鎖下一組新題。`})[lang];
+}
 const anotherSetButton = document.querySelector("#another-set");
-if (anotherSetButton) document.querySelector("#another-set-label").textContent = ({
-  fr: "Essayer une autre série", en: "Try Another Set", "zh-CN": "再做一组新题", "zh-TW": "再做一組新題"
-})[lang];
 const setInfo = document.querySelector("#set-info");
 const setHelp = document.querySelector("#set-info-text");
 if (setHelp) setHelp.textContent = ({
-  en: "Answer every question in this set to unlock the next set. Correct answers are not required. Each new set is randomly selected, so some questions may repeat.",
-  fr: "Terminez toutes les questions de cette série pour débloquer la suivante, que vos réponses soient correctes ou non. Certaines questions peuvent se répéter.",
-  "zh-CN": "完成当前组的全部题目后即可解锁下一组，无论答对或答错。每组随机抽题，因此可能有少量题目重复。",
-  "zh-TW": "完成目前組的全部題目後即可解鎖下一組，無論答對或答錯。每組隨機抽題，因此可能有少量題目重複。"
+  en: "Answer at least 80% of the questions in this set to unlock the next set. Correct answers are not required. Each new set is randomly selected, so some questions may repeat.",
+  fr: "Terminez au moins 80 % des questions de cette série pour débloquer la suivante, que vos réponses soient correctes ou non. Certaines questions peuvent se répéter.",
+  "zh-CN": "完成当前组至少80%的题目后即可解锁下一组，无论答对或答错。每组随机抽题，因此可能有少量题目重复。",
+  "zh-TW": "完成目前組至少80%的題目後即可解鎖下一組，無論答對或答錯。每組隨機抽題，因此可能有少量題目重複。"
 })[lang];
 if (setInfo) setInfo.setAttribute("aria-label", ({
   fr: "À propos des séries", en: "About practice sets", "zh-CN": "关于练习题组", "zh-TW": "關於練習題組"
@@ -729,13 +738,14 @@ setInfo?.addEventListener("click", () => {
   setInfo.setAttribute("aria-expanded", String(!setHelp.hidden));
 });
 anotherSetButton?.addEventListener("click", async () => {
-  if (isLoadingSet || topic || !questions.length ||
-      !questions.every(q => (answerResults.get(String(q.id)) || answerResults.get(q.id))?.submitted)) return;
+  if (isLoadingSet || submitting || topic || !practiceProgress().unlocked) return;
   const message = ({en:"Start another random set? Some questions may repeat.",
     fr:"Commencer une nouvelle série de questions aléatoires? Certaines questions peuvent se répéter.",
     "zh-CN":"开始另一组随机题目？部分题目可能重复。",
     "zh-TW":"開始另一組隨機題目？部分題目可能重複。"})[lang];
-  if (!confirm(message)) return;
+  const remaining = questions.length - practiceProgress().completed;
+  const warning = ({en:`${remaining} questions remain unanswered.`,fr:`${remaining} questions restent sans réponse.`,"zh-CN":`当前组还有 ${remaining} 道题未完成。`,"zh-TW":`目前組還有 ${remaining} 道題未完成。`})[lang];
+  if (!confirm(remaining ? `${warning} ${message}` : message)) return;
   isLoadingSet = true;
   anotherSetButton.disabled = true;
   try {
@@ -752,7 +762,7 @@ anotherSetButton?.addEventListener("click", async () => {
     usedQuestionIds = [...new Set([...usedQuestionIds,...next.map(q=>String(q.id))])];
     savePracticeState();
     render();
-    window.scrollTo({top:0,behavior:"smooth"});
+    document.querySelector(".practice-progress-heading").scrollIntoView({behavior:"smooth", block:"start"});
   } catch(error) {
     alert(error.message);
   } finally {
@@ -760,3 +770,18 @@ anotherSetButton?.addEventListener("click", async () => {
     render();
   }
 });
+
+// Keep the complete server-rendered description in the DOM for SEO.
+const description = document.querySelector("#practice-seo-description");
+const descriptionToggle = document.querySelector("#practice-description-toggle");
+const descriptionLabels = ({en:["Expand exam introduction","Collapse exam introduction"],fr:["Afficher la présentation","Réduire la présentation"],"zh-CN":["展开考试介绍","收起考试介绍"],"zh-TW":["展開考試介紹","收起考試介紹"]})[lang];
+if (description && !description.hidden && description.textContent.trim()) {
+  descriptionToggle.hidden = false;
+  descriptionToggle.textContent = descriptionLabels[0];
+  description.classList.add("is-collapsible");
+  descriptionToggle.addEventListener("click", () => {
+    const expanded = description.classList.toggle("is-expanded");
+    descriptionToggle.setAttribute("aria-expanded", String(expanded));
+    descriptionToggle.textContent = descriptionLabels[Number(expanded)];
+  });
+}

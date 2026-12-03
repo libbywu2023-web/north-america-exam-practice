@@ -39,27 +39,23 @@
       <div class="practice-heading-copy">
         <h1 id="practice-exam-title" class="practice-exam-title" hidden></h1>
         <p id="practice-seo-description" class="practice-seo-description" hidden></p>
+        <button id="practice-description-toggle" type="button" aria-controls="practice-seo-description" aria-expanded="false" hidden></button>
         <p id="practice-heading-subtitle" class="practice-heading-subtitle" hidden></p>
-      </div>
-      <div id="practice-set-actions" class="practice-set-actions" hidden>
-        <span id="set-label" class="practice-set-label"></span>
-        <span id="practice-per-set" class="practice-per-set" hidden></span>
-        <button id="another-set" class="secondary practice-another-set" type="button" disabled>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h2c6 0 8-12 14-12h4"/><path d="M2 6h2c3 0 5 3 6 6"/><path d="M14 18h8"/></svg>
-          <span id="another-set-label">Try Another Set</span>
-        </button>
-        <div class="practice-tooltip-wrap">
-          <button id="set-info" class="practice-set-info" type="button" aria-label="About practice sets" aria-expanded="false" aria-describedby="set-info-text">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
-          </button>
-          <div id="set-info-text" class="practice-set-help" role="tooltip"></div>
-        </div>
       </div>
     </div>
   </div>
   <div class="practice-progress-heading">
-    <strong id="practice-question-position"></strong>
-    <span id="counter">Completed 0/0</span>
+          <div id="practice-set-actions" class="practice-set-actions" hidden>
+        <span id="set-label" class="practice-set-label"></span>
+        <span id="practice-per-set" class="practice-per-set" hidden></span>
+        <div class="practice-tooltip-wrap">
+          <button id="set-info" class="practice-set-info" type="button" aria-label="About practice sets" aria-expanded="false" aria-describedby="set-info-text">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
+          </button>
+          <div id="set-info-text" class="practice-set-help" role="tooltip" hidden></div>
+        </div>
+      </div>
+    <div class="practice-completion"><span id="counter">Completed 0/0</span> <strong id="practice-percent">0%</strong></div>
   </div>
   <div class="practice-progress-track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <span id="practice-progress-fill"></span>
@@ -77,6 +73,10 @@
   <button class="secondary" id="retry" type="button"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4"/><path d="M3 4v7h7"/></svg><span id="retry-text">Retry</span></button>
   <div class="practice-bottom-right">
   <button class="secondary" id="previous" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span id="previous-text">Previous</span></button>
+        <button id="another-set" class="primary practice-another-set" hidden type="button" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h2c6 0 8-12 14-12h4"/><path d="M2 6h2c3 0 5 3 6 6"/><path d="M14 18h8"/></svg>
+          <span id="another-set-label">Try Another Set</span>
+        </button>
   <button class="primary" id="next" type="button"><span id="next-text">Next</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
 </div>
