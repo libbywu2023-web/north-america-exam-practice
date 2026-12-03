@@ -706,7 +706,7 @@ async function sitemapResponse(db) {
     ORDER BY e.slug, el.language_code
   `).all();
 
-  const urls = SITEMAP_LANGS.map(lang => `${SITEMAP_ORIGIN}${lang.prefix || "/"}`);
+  const urls = SITEMAP_LANGS.map(lang => `${SITEMAP_ORIGIN}${seoPath(lang.code)}`);
   for (const row of result.results || []) {
     const lang = SITEMAP_LANGS.find(item => item.code === row.language_code);
     if (lang && /^[a-z0-9-]+$/.test(row.slug)) {
@@ -825,9 +825,20 @@ async function seoExamAlternates(db, examId, slug) {
   }));
 }
 
-export default {
+const worker = {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Only public HTML routes and sitemap share GET handling with HEAD.
+    if (request.method === "HEAD" && (url.pathname === "/" ||
+        url.pathname === "/sitemap.xml" ||
+        /^\/(?:(?:fr|zh|zh-tw)\/)?[a-z0-9-]+\/?$/.test(url.pathname))) {
+      const response = await worker.fetch(new Request(request, { method: "GET" }), env);
+      return new Response(null, { status: response.status, statusText: response.statusText, headers: response.headers });
+    }
+    if (request.method === "GET" && ["/fr", "/zh", "/zh-tw"].includes(url.pathname)) {
+      url.pathname += "/";
+      return Response.redirect(url.toString(), 301);
+    }
     const profile = env.D1_PROFILE === "1" && env.DB && url.pathname.startsWith("/api/admin/") ? profileD1(env.DB) : null;
     const started = Date.now();
     if (profile) env = { ...env, DB: profile.db };
@@ -1044,3 +1055,5 @@ export default {
     }
   }
 };
+
+export default worker;

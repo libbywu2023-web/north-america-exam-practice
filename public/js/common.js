@@ -74,9 +74,9 @@ export function getLanguage() {
 // The homepage preference is independent of the language used by an exam.
 export function getHomePath() {
   const preferred = localStorage.getItem("exam-language");
-  if (preferred === "fr") return "/fr";
-  if (preferred === "zh-CN") return "/zh";
-  if (preferred === "zh-TW") return "/zh-tw";
+  if (preferred === "fr") return "/fr/";
+  if (preferred === "zh-CN") return "/zh/";
+  if (preferred === "zh-TW") return "/zh-tw/";
   return "/";
 }
 
@@ -138,7 +138,7 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
     }
 
     // Only homepage language changes update the persistent site preference.
-    const homePathname = location.pathname.toLowerCase();
+    const homePathname = location.pathname.toLowerCase().replace(/\/$/, "") || "/";
     if (["/", "/fr", "/zh", "/zh-tw"].includes(homePathname)) {
       localStorage.setItem("exam-language", newLang);
     }
@@ -184,11 +184,11 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
       }
     } else {
       if (newLang === "fr") {
-        newPath = "/fr";
+        newPath = "/fr/";
       } else if (newLang === "zh-CN") {
-        newPath = "/zh";
+        newPath = "/zh/";
       } else if (newLang === "zh-TW") {
-        newPath = "/zh-tw";
+        newPath = "/zh-tw/";
       }
     }
 
