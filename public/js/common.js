@@ -200,3 +200,16 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
     location.href = query ? `${newPath}?${query}` : newPath;
   });
 }
+
+
+export function getCountryFlag(countryCode) {
+  let code = String(countryCode || "").trim().toUpperCase();
+
+  if (code === "UK") code = "GB";
+
+  if (!/^[A-Z]{2}$/.test(code)) return "🌎";
+
+  return String.fromCodePoint(
+    ...Array.from(code, char => 127397 + char.charCodeAt(0))
+  );
+}

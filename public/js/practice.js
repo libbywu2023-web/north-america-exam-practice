@@ -1,4 +1,4 @@
-import { api, copy, getLanguage, setLanguageSelect, setHomeLinks } from "./common.js";
+import { api, copy, getLanguage, setLanguageSelect, setHomeLinks, getCountryFlag } from "./common.js";
 
 let lang = getLanguage();
 let questionLang = lang;
@@ -24,9 +24,9 @@ function renderExamRegion(examInfo) {
   const region = examInfo.region_name;
   if (!country && !region) { subtitle.hidden = true; return; }
   subtitle.replaceChildren();
-  const countryCode = String(examInfo.country_code || "").toUpperCase();
+  const countryCode = String(examInfo.country_code || "").trim().toUpperCase();
   if (/^[A-Z]{2}$/.test(countryCode)) {
-    const flag = String.fromCodePoint(...[...countryCode].map(c => c.charCodeAt(0) + 127397));
+    const flag = getCountryFlag(countryCode);
     const flagSpan = document.createElement("span");
     flagSpan.textContent = flag;
     flagSpan.setAttribute("aria-hidden", "true");

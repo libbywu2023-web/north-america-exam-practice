@@ -1,3 +1,4 @@
+import { getCountryFlag } from "./common.js";
 const homeCopy = {
   fr: {
     heroTitle: "Tests de préparation gratuits aux examens du monde entier",
@@ -160,17 +161,7 @@ const labels = {
   }
 };
 
-function getCountryFlag(countryCode) {
-  let code = String(countryCode || "").trim().toUpperCase();
 
-  if (code === "UK") code = "GB";
-
-  if (!/^[A-Z]{2}$/.test(code)) return "🌎";
-
-  return String.fromCodePoint(
-    ...Array.from(code, char => 127397 + char.charCodeAt(0))
-  );
-}
 
 
 const categoryDefinitions = [
