@@ -6,12 +6,14 @@
   const REGION_KEY = 'examhere.analytics.region.v1';
   const labels = {
     en: { message: 'May we use Google Analytics cookies to understand visits and improve ExamHere?', accept: 'Accept analytics', reject: 'Reject', settings: 'Cookie settings', policy: 'Privacy Policy' },
+    es: { message: '¿Aceptas las cookies de Google Analytics para mejorar ExamHere?', accept:'Aceptar', reject:'Rechazar', settings:'Configuración de cookies', policy:'Política de privacidad' },
     fr: { message: 'Autorisez-vous les cookies Google Analytics pour améliorer ExamHere ?', accept: 'Accepter', reject: 'Refuser', settings: 'Paramètres des cookies', policy: 'Confidentialité' },
     'zh-CN': { message: '是否允许使用 Google Analytics Cookie 统计访问情况，以帮助改进 ExamHere？', accept: '同意统计', reject: '拒绝', settings: 'Cookie 设置', policy: '隐私政策' },
     'zh-TW': { message: '是否允許使用 Google Analytics Cookie 統計造訪情況，以協助改善 ExamHere？', accept: '同意統計', reject: '拒絕', settings: 'Cookie 設定', policy: '隱私政策' }
   };
   function language() {
     const path = location.pathname.toLowerCase();
+    if (path === '/es' || path.startsWith('/es/')) return 'es';
     if (path === '/fr' || path.startsWith('/fr/')) return 'fr';
     if (path === '/zh' || path.startsWith('/zh/')) return 'zh-CN';
     if (path === '/zh-tw' || path.startsWith('/zh-tw/')) return 'zh-TW';

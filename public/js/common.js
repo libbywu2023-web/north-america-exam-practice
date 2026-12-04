@@ -1,4 +1,5 @@
 export const copy = {
+  es: { allExams:"Todos los exámenes", practice:"Preguntas de práctica", mock:"Iniciar simulacro", question:"Pregunta", completed:"Completadas", choose:"Elige una respuesta", check:"Comprobar respuesta", retry:"Reintentar", confirmRetry:"¿Reiniciar la práctica? Se borrarán las respuestas.", previous:"Anterior", next:"Siguiente", correct:"¡Correcto!", incorrect:"Incorrecto", correctAnswer:"Respuesta correcta", loading:"Cargando…", submit:"Enviar examen", passed:"¡Aprobado!", notPassed:"Aún no aprobado", score:"Tu resultado", noQuestions:"No hay preguntas disponibles en este idioma." },
   fr: {
     allExams: "Tous les examens", practice: "Questions d’entraînement", mock: "Commencer l’examen blanc",
     question: "Question", completed: "Terminé", choose: "Choisissez une réponse", check: "Vérifier la réponse", retry: "Recommencer", confirmRetry: "Recommencer cette séance? Toutes les réponses seront effacées.",
@@ -35,6 +36,7 @@ export const copy = {
 export function getLanguage() {
   const pathname = location.pathname.toLowerCase();
 
+  if (pathname === "/es" || pathname.startsWith("/es/")) return "es";
   if (pathname === "/fr" || pathname.startsWith("/fr/")) return "fr";
 
   // Language prefixes in clean URLs take priority.
@@ -50,7 +52,7 @@ export function getLanguage() {
   const params = new URLSearchParams(location.search);
   const queryLang = params.get("lang");
 
-  if (["en", "fr", "zh-CN", "zh-TW"].includes(queryLang)) {
+  if (["en", "fr", "es", "zh-CN", "zh-TW"].includes(queryLang)) {
     return queryLang;
   }
 
@@ -69,11 +71,12 @@ export function getLanguage() {
   // Retain the saved preference for other existing pages.
   const saved = localStorage.getItem("exam-language");
 
-  return ["en", "fr", "zh-CN", "zh-TW"].includes(saved) ? saved : "en";
+  return ["en", "fr", "es", "zh-CN", "zh-TW"].includes(saved) ? saved : "en";
 }
 // The homepage preference is independent of the language used by an exam.
 export function getHomePath() {
   const preferred = localStorage.getItem("exam-language");
+  if (preferred === "es") return "/es/";
   if (preferred === "fr") return "/fr/";
   if (preferred === "zh-CN") return "/zh/";
   if (preferred === "zh-TW") return "/zh-tw/";
@@ -110,7 +113,7 @@ export async function api(path, options = {}) {
 }
 export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
   const tagline = document.querySelector(".brand-tagline");
-  if (tagline) tagline.textContent = ({ en: "Global Exam Practice", fr: "Préparation aux examens", "zh-CN": "全球考试练习平台", "zh-TW": "全球考試練習平台" })[lang] || "Global Exam Practice";
+  if (tagline) tagline.textContent = ({ en: "Global Exam Practice", es: "Preparación para exámenes", fr: "Préparation aux examens", "zh-CN": "全球考试练习平台", "zh-TW": "全球考試練習平台" })[lang] || "Global Exam Practice";
   const select = document.querySelector("#language");
   if (!select) return;
 
@@ -139,7 +142,7 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
 
     // Only homepage language changes update the persistent site preference.
     const homePathname = location.pathname.toLowerCase().replace(/\/$/, "") || "/";
-    if (["/", "/fr", "/zh", "/zh-tw"].includes(homePathname)) {
+    if (["/", "/es", "/fr", "/zh", "/zh-tw"].includes(homePathname)) {
       localStorage.setItem("exam-language", newLang);
     }
 
@@ -149,14 +152,16 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
     // Identify the current exam slug.
     let exam = params.get("exam");
 
-    if (pathname.startsWith("/fr/")) {
+    if (pathname.startsWith("/es/")) {
+      exam = pathname.slice(4);
+    } else if (pathname.startsWith("/fr/")) {
       exam = pathname.slice("/fr/".length);
     } else if (pathname.startsWith("/zh-tw/")) {
       exam = pathname.slice("/zh-tw/".length);
     } else if (pathname.startsWith("/zh/")) {
       exam = pathname.slice("/zh/".length);
         } else if (
-      pathname !== "/fr" &&
+      pathname !== "/es" && pathname !== "/fr" &&
       pathname !== "/zh" &&
       pathname !== "/zh-tw" &&
       pathname !== "/practice" &&
@@ -173,7 +178,7 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
     let newPath = "/";
 
     if (exam) {
-      if (newLang === "fr") {
+      if (newLang === "es") { newPath = `/es/${exam}`; } else if (newLang === "fr") {
         newPath = `/fr/${exam}`;
       } else if (newLang === "zh-CN") {
         newPath = `/zh/${exam}`;
@@ -183,7 +188,7 @@ export function setLanguageSelect(lang, { examLanguages, mock = false } = {}) {
         newPath = `/${exam}`;
       }
     } else {
-      if (newLang === "fr") {
+      if (newLang === "es") { newPath = "/es/"; } else if (newLang === "fr") {
         newPath = "/fr/";
       } else if (newLang === "zh-CN") {
         newPath = "/zh/";

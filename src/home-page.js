@@ -1,10 +1,10 @@
-import { homeCopy, homeIconPaths, categoryDescriptions, labels, getCountryFlag, categoryDefinitions, matchesCategory, categoryCount } from '../public/js/home-shared.js';
+import { homeCopy, homeIconPaths, categoryDescriptions, labels, getCountryFlag, categoryDefinitions, matchesCategory, categoryCount, examLinkLanguage, examLinkPath } from '../public/js/home-shared.js';
 
 // Same catalog and presentation classes as the interactive homepage.
 export function renderHome(html, lang, exams, path, escape) {
   const copy = homeCopy[lang] || homeCopy.en;
   const icon = (name, cls) => `<span class="home-svg-icon ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">${homeIconPaths[name]}</svg></span>`;
-  const link = e => `<a class="catalog-exam-link" href="${escape(path(lang, encodeURIComponent(e.slug)))}">${escape(e.title)}${Number(e.show_new_badge) === 1 ? '&nbsp;<span class="catalog-new-badge">NEW</span>' : ''}</a>`;
+  const link = e => `<a class="catalog-exam-link" data-exam-slug="${escape(e.slug)}" href="${escape(examLinkPath(e, examLinkLanguage(e, lang)))}">${escape(e.title)}${Number(e.show_new_badge) === 1 ? '&nbsp;<span class="catalog-new-badge">NEW</span>' : ''}</a>`;
   const categories = categoryDefinitions.slice(1).map((c,i) => {
     const count = exams.filter(e => matchesCategory(e,c.slug)).length;
     return `<a class="category-filter" href="${path(lang,['driving-tests','citizenship-tests','professional-certification','other-exams'][i])}" data-category="${c.slug}">${icon(['car','id','briefcase','grid'][i],'category-symbol')}<span class="category-count">${escape(categoryCount(lang,count))}</span><strong class="category-name">${escape(copy[c.label])}</strong><span class="category-description">${escape(categoryDescriptions[lang][i])}</span><span class="category-action">${escape(copy.viewExams)}</span></a>`;
@@ -30,7 +30,7 @@ export function renderHome(html, lang, exams, path, escape) {
     .replace('<div id="popular-exams" class="popular-grid"></div>',()=>`<div id="popular-exams" class="popular-grid">${popular}</div>`)
     .replace(/(<([a-z][\w-]*)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)[^<]*(<\/\2>)/g,(full,open,tag,key,close)=>copy[key]?open+escape(copy[key])+close:full)
     .replace(/(<[^>]*data-i18n-placeholder="([^"]+)"[^>]*>)/g,(full,tag,key)=>copy[key]?tag.replace(/placeholder="[^"]*"/,()=>`placeholder="${escape(copy[key])}"`):full)
-    .replace('Global Exam Practice</span>',()=>escape(({en:'Global Exam Practice',fr:'Préparation aux examens','zh-CN':'全球考试练习平台','zh-TW':'全球考試練習平台'})[lang])+'</span>')
+    .replace('Global Exam Practice</span>',()=>escape(({en:'Global Exam Practice',fr:'Préparation aux examens',es:'Preparación para exámenes','zh-CN':'全球考试练习平台','zh-TW':'全球考試練習平台'})[lang])+'</span>')
     .replace(`<option value="${lang}">`,`<option value="${lang}" selected>`)
     .replace('<section class="popular-section"', popular ? '<section class="popular-section"' : '<section hidden class="popular-section"')
     .replace('</body>',()=>`<script type="application/json" id="home-catalog-data">${snapshot}</script></body>`);
