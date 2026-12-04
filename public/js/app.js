@@ -1,4 +1,5 @@
-import { homeCopy, homeIconPaths, categoryDescriptions, labels, getCountryFlag, categoryDefinitions, matchesCategory, categoryCount } from "./home-shared.js";
+import { installExamLanguageDialog } from "./exam-language-dialog.js";
+import { homeCopy, homeIconPaths, categoryDescriptions, labels, getCountryFlag, categoryDefinitions, matchesCategory, categoryCount, examLinkLanguages, examLinkLanguage, examLinkPath } from "./home-shared.js";
 import {
   api,
   getLanguage,
@@ -161,13 +162,11 @@ function createElement(tag, className, text) {
 function createExamLink(exam) {
   const link = createElement("a", "catalog-exam-link", exam.title);
 
-  const slug = encodeURIComponent(exam.slug);
-
-  if (lang === 'es') link.href = `/es/${slug}`;
-  else if (lang === 'fr') link.href = `/fr/${slug}`;
-  else if (lang === 'zh-CN') link.href = `/zh/${slug}`;
-  else if (lang === 'zh-TW') link.href = `/zh-tw/${slug}`;
-  else link.href = `/${slug}`;
+  link.dataset.examSlug = exam.slug;
+  link.dataset.examTitle = exam.title;
+  link.dataset.examLanguages = examLinkLanguages(exam).join(',');
+  link.dataset.examDefault = exam.default_language || '';
+  link.href = examLinkPath(exam, examLinkLanguage(exam, lang));
 
   // NEW is controlled manually in the exam admin settings.
   if (Number(exam.show_new_badge) === 1) {
@@ -288,7 +287,7 @@ function renderCatalog(query = "") {
       const regionName = createElement(
         "div",
         "catalog-region-name",
-        region.code === "ALL" ? (lang === "en" ? "National" : lang === "fr" ? "National" : lang === "zh-CN" ? "全国" : "全國") : region.name
+        region.code === "ALL" ? (lang === "en" ? "National" : lang === "fr" ? "National" : lang === "es" ? "Nacional" : lang === "zh-CN" ? "全国" : "全國") : region.name
       );
 
       const examsContainer = createElement(
@@ -386,3 +385,5 @@ async function init() {
 }
 
 init();
+
+installExamLanguageDialog(lang);

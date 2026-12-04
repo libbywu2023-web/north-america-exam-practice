@@ -96,7 +96,7 @@ async function listExams(db, lang) {
   `).bind(lang).all();
   return result.results || [];
 }
-async function listCatalogExams(db, lang) {
+async function listCatalogExams(db, lang, allLanguages = true) {
   const result = await db.prepare(`
     SELECT
       c.id AS country_id,
@@ -167,7 +167,7 @@ async function listCatalogExams(db, lang) {
       e.id
   `).bind(lang, lang, lang, lang).all();
 
-  return (result.results || []).filter(e => lang !== "es" || e.supported_languages?.split(",").includes("es"));
+  return (result.results || []).filter(e => Boolean(e.supported_languages) && (allLanguages || lang !== "es" || e.supported_languages.split(",").includes("es")));
 }
 
 async function getQuestionRows(db, examId, lang, topicSlug = null) {
@@ -712,7 +712,7 @@ async function sitemapResponse(db) {
     const lang = SITEMAP_LANGS.find(item => item.code === row.language_code);
     if (lang && /^[a-z0-9-]+$/.test(row.slug)) {
       urls.push(`${SITEMAP_ORIGIN}${lang.prefix}/${row.slug}`);
-      for (const categoryLang of SITEMAP_LANGS) if (categoryLang.code !== "es" || row.language_code === "es") urls.push(`${SITEMAP_ORIGIN}${categoryLang.prefix}/${categoryPath(row.category_slug)}`);
+      for (const categoryLang of SITEMAP_LANGS) urls.push(`${SITEMAP_ORIGIN}${categoryLang.prefix}/${categoryPath(row.category_slug)}`);
     }
   }
   const unique = [...new Set(urls)];
@@ -997,7 +997,7 @@ const worker = {
             const c = categoryCopy(routeLang), i = CATEGORY_PATHS.indexOf(examSlug);
             const canonical = SEO_ORIGIN + seoPath(routeLang, examSlug);
             const metadata = seoHead({lang: routeLang, title: c.titles[i] + ' | ExamHere', description: c.descriptions[i], canonical,
-              alternates: SEO_LANGS.filter(l => exams.length && (l.code !== "es" || exams.some(e => e.supported_languages?.split(",").includes("es")))).map(l => ({code:l.code,url:SEO_ORIGIN+seoPath(l.code,examSlug)}))});
+              alternates: SEO_LANGS.filter(l => exams.length).map(l => ({code:l.code,url:SEO_ORIGIN+seoPath(l.code,examSlug)}))});
             metadata.canonical = canonical;
             metadata.noindex = !exams.length;
             // Temporarily hide official study resources pending UI redesign.

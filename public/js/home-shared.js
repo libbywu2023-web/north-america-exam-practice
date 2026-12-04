@@ -206,3 +206,17 @@ export function categoryCount(lang, count) {
 }
 
 export { homeCopy, homeIconPaths, categoryDescriptions, labels, getCountryFlag, categoryDefinitions, matchesCategory };
+
+// Shared by SSR and browser: only link to an enabled exam language.
+export function examLinkLanguages(exam) {
+  const codes = Array.isArray(exam.supported_languages) ? exam.supported_languages : String(exam.supported_languages || '').split(',');
+  return ['en', 'zh-CN', 'zh-TW', 'fr', 'es'].filter(code => codes.includes(code));
+}
+export function examLinkLanguage(exam, lang) {
+  const codes = examLinkLanguages(exam);
+  return codes.includes(lang) ? lang : codes.includes('en') ? 'en' : codes.includes(exam.default_language) ? exam.default_language : codes[0];
+}
+export function examLinkPath(exam, lang) {
+  const prefix = {en:'', 'zh-CN':'/zh', 'zh-TW':'/zh-tw', fr:'/fr', es:'/es'}[lang] || '';
+  return `${prefix}/${encodeURIComponent(exam.slug)}`;
+}
