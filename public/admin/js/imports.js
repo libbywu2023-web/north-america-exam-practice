@@ -21,7 +21,7 @@ const QUESTION_COLUMNS = [
   "question_zh_tw",
   "explanation_zh_tw",
   "question_fr",
-  "explanation_fr"
+  "explanation_fr", "question_es", "explanation_es"
 ];
 
 const OPTION_COLUMNS = [
@@ -32,7 +32,7 @@ const OPTION_COLUMNS = [
   "option_en",
   "option_zh_cn",
   "option_zh_tw",
-  "option_fr"
+  "option_fr", "option_es"
 ];
 
 function showMessage(element, message, type = "") {
@@ -112,7 +112,7 @@ document.getElementById("download-template")
   .addEventListener("click", downloadTemplate);
 
 function readSheet(workbook, sheetName, requiredColumns) {
-  const optionalColumns = ["explanation_en", "question_fr", "explanation_fr", "option_fr",
+  const optionalColumns = ["question_es", "explanation_es", "option_es", "explanation_en", "question_fr", "explanation_fr", "option_fr",
     "question_zh_cn", "explanation_zh_cn", "option_zh_cn",
     "question_zh_tw", "explanation_zh_tw", "option_zh_tw"];
   const sheet = workbook.Sheets[sheetName];
@@ -186,7 +186,7 @@ function mapQuestion(row) {
     questionZhTw: row.question_zh_tw,
     explanationZhTw: row.explanation_zh_tw,
     questionFr: row.question_fr,
-    explanationFr: row.explanation_fr
+    explanationFr: row.explanation_fr, questionEs: row.question_es, explanationEs: row.explanation_es
   };
 }
 
@@ -200,7 +200,7 @@ function mapOption(row) {
     optionEn: row.option_en,
     optionZhCn: row.option_zh_cn,
     optionZhTw: row.option_zh_tw,
-    optionFr: row.option_fr
+    optionFr: row.option_fr, optionEs: row.option_es
   };
 }
 

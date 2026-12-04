@@ -4,6 +4,7 @@ let lang = getLanguage();
 let questionLang = lang;
 let t = copy[lang];
 const practiceLabelsByLanguage = {
+  es: { position: (n,total) => `Pregunta ${n} de ${total}`, perSet: n => `${n} preguntas por serie` },
   fr: { position: (n,total) => `Question ${n} sur ${total}`, perSet: n => `${n} questions par série` },
   en: { position: (n,total) => `Question ${n} of ${total}`, perSet: n => `${n} questions per set` },
   "zh-CN": { position: (n,total) => `第 ${n} / ${total} 题`, perSet: n => `每组 ${n} 题` },
@@ -58,6 +59,7 @@ function updateSeo(examInfo) {
     `${examInfo.title} practice questions on ExamHere.`;
 
   const canonicalPath =
+    questionLang === "es" ? `/es/${encodeURIComponent(exam)}` :
     questionLang === "fr"
       ? `/fr/${encodeURIComponent(exam)}`
       : questionLang === "zh-CN"
@@ -70,7 +72,7 @@ function updateSeo(examInfo) {
 
   const localeMap = {
     en: "en_CA",
-    fr: "fr_CA",
+    fr: "fr_CA", es: "es_US",
     "zh-CN": "zh_CN",
     "zh-TW": "zh_TW"
   };
@@ -125,7 +127,7 @@ const pathname = location.pathname.toLowerCase();
 let exam = null;
 
 // Clean URL path takes priority over legacy query parameters.
-if (pathname.startsWith("/fr/")) {
+if (pathname.startsWith("/es/")) { exam = pathname.slice(4); } else if (pathname.startsWith("/fr/")) {
   exam = pathname.slice("/fr/".length);
 } else if (pathname.startsWith("/zh-tw/")) {
   exam = pathname.slice("/zh-tw/".length);
@@ -137,7 +139,7 @@ if (pathname.startsWith("/fr/")) {
   pathname !== "/" &&
   pathname !== "/zh" &&
   pathname !== "/zh-tw" &&
-  pathname !== "/fr"
+  pathname !== "/es" && pathname !== "/fr"
 ) {
   exam = pathname.replace(/^\/|\/$/g, "");
 }
@@ -417,7 +419,7 @@ function renderQuestionNavigator(followCurrent = true) {
   another.hidden = Boolean(topic) || !questions.length;
   another.disabled = isLoadingSet || submitting || !unlocked;
   document.querySelector("#another-set-label").textContent = unlocked
-    ? ({en:"Try Another Set",fr:"Essayer une autre série","zh-CN":"再做一组新题","zh-TW":"再做一組新題"})[lang]
+    ? ({en:"Try Another Set",es:"Otra serie",fr:"Essayer une autre série","zh-CN":"再做一组新题","zh-TW":"再做一組新題"})[lang]
     : remainingSetLabel(required - completed);
   updatePerSet();
 
@@ -522,7 +524,7 @@ function render() {
   if (setActions) setActions.hidden = Boolean(topic) || !questions.length;
   const setLabel = document.querySelector("#set-label");
   if (setLabel) setLabel.textContent = topic ? "" :
-    ({fr:`Série ${setNumber}`,en:`Set ${setNumber}`,"zh-CN":`第 ${setNumber} 组`,"zh-TW":`第 ${setNumber} 組`}[lang]);
+    ({es:`Serie ${setNumber}`,fr:`Série ${setNumber}`,en:`Set ${setNumber}`,"zh-CN":`第 ${setNumber} 组`,"zh-TW":`第 ${setNumber} 組`}[lang]);
 
   renderQuestionImages(q.images || []);
 
@@ -716,6 +718,7 @@ function practiceProgress() {
 }
 function remainingSetLabel(n) {
   return ({en: `Answer ${n} more ${n === 1 ? "question" : "questions"} to unlock the next set.`,
+    es: `Completa ${n} preguntas más para desbloquear la siguiente serie.`,
     fr: `Répondez à encore ${n} ${n === 1 ? "question" : "questions"} pour débloquer la série suivante.`,
     "zh-CN": `再完成 ${n} 道题，即可解锁下一组新题。`,
     "zh-TW": `再完成 ${n} 道題，即可解鎖下一組新題。`})[lang];
@@ -725,12 +728,13 @@ const setInfo = document.querySelector("#set-info");
 const setHelp = document.querySelector("#set-info-text");
 if (setHelp) setHelp.textContent = ({
   en: "Answer at least 80% of the questions in this set to unlock the next set. Correct answers are not required. Each new set is randomly selected, so some questions may repeat.",
+  es: "Completa al menos el 80 % de las preguntas para desbloquear la siguiente serie. Algunas preguntas pueden repetirse.",
   fr: "Terminez au moins 80 % des questions de cette série pour débloquer la suivante, que vos réponses soient correctes ou non. Certaines questions peuvent se répéter.",
   "zh-CN": "完成当前组至少80%的题目后即可解锁下一组，无论答对或答错。每组随机抽题，因此可能有少量题目重复。",
   "zh-TW": "完成目前組至少80%的題目後即可解鎖下一組，無論答對或答錯。每組隨機抽題，因此可能有少量題目重複。"
 })[lang];
 if (setInfo) setInfo.setAttribute("aria-label", ({
-  fr: "À propos des séries", en: "About practice sets", "zh-CN": "关于练习题组", "zh-TW": "關於練習題組"
+  es: "Acerca de las series", fr: "À propos des séries", en: "About practice sets", "zh-CN": "关于练习题组", "zh-TW": "關於練習題組"
 })[lang]);
 setInfo?.addEventListener("click", () => {
   if (!setHelp) return;
@@ -740,11 +744,11 @@ setInfo?.addEventListener("click", () => {
 anotherSetButton?.addEventListener("click", async () => {
   if (isLoadingSet || submitting || topic || !practiceProgress().unlocked) return;
   const message = ({en:"Start another random set? Some questions may repeat.",
-    fr:"Commencer une nouvelle série de questions aléatoires? Certaines questions peuvent se répéter.",
+    es:"¿Iniciar otra serie aleatoria? Algunas preguntas pueden repetirse.",fr:"Commencer une nouvelle série de questions aléatoires? Certaines questions peuvent se répéter.",
     "zh-CN":"开始另一组随机题目？部分题目可能重复。",
     "zh-TW":"開始另一組隨機題目？部分題目可能重複。"})[lang];
   const remaining = questions.length - practiceProgress().completed;
-  const warning = ({en:`${remaining} questions remain unanswered.`,fr:`${remaining} questions restent sans réponse.`,"zh-CN":`当前组还有 ${remaining} 道题未完成。`,"zh-TW":`目前組還有 ${remaining} 道題未完成。`})[lang];
+  const warning = ({en:`${remaining} questions remain unanswered.`,es:`Quedan ${remaining} preguntas sin responder.`,fr:`${remaining} questions restent sans réponse.`,"zh-CN":`当前组还有 ${remaining} 道题未完成。`,"zh-TW":`目前組還有 ${remaining} 道題未完成。`})[lang];
   if (!confirm(remaining ? `${warning} ${message}` : message)) return;
   isLoadingSet = true;
   anotherSetButton.disabled = true;
@@ -774,7 +778,7 @@ anotherSetButton?.addEventListener("click", async () => {
 // Keep the complete server-rendered description in the DOM for SEO.
 const description = document.querySelector("#practice-seo-description");
 const descriptionToggle = document.querySelector("#practice-description-toggle");
-const descriptionLabels = ({en:["Expand exam introduction","Collapse exam introduction"],fr:["Afficher la présentation","Réduire la présentation"],"zh-CN":["展开考试介绍","收起考试介绍"],"zh-TW":["展開考試介紹","收起考試介紹"]})[lang];
+const descriptionLabels = ({en:["Expand exam introduction","Collapse exam introduction"],es:["Ampliar introducción","Contraer introducción"],fr:["Afficher la présentation","Réduire la présentation"],"zh-CN":["展开考试介绍","收起考试介绍"],"zh-TW":["展開考試介紹","收起考試介紹"]})[lang];
 if (description && !description.hidden && description.textContent.trim()) {
   descriptionToggle.hidden = false;
   descriptionToggle.textContent = descriptionLabels[0];

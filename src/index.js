@@ -30,7 +30,7 @@ function getClientId(request) {
 }
 
 function languageOrDefault(value) {
-  return ["en", "fr", "zh-CN", "zh-TW"].includes(value) ? value : "en";
+  return ["en", "fr", "es", "zh-CN", "zh-TW"].includes(value) ? value : "en";
 }
 
 // A missing association or a Preparing language must never be served publicly.
@@ -52,7 +52,7 @@ async function examLanguagePolicy(db, slug) {
 }
 
 function languagePath(lang, slug) {
-  const prefix = lang === 'zh-CN' ? '/zh' : lang === 'zh-TW' ? '/zh-tw' : lang === 'fr' ? '/fr' : '';
+  const prefix = lang === 'zh-CN' ? '/zh' : lang === 'zh-TW' ? '/zh-tw' : lang === 'fr' ? '/fr' : lang === 'es' ? '/es' : '';
   return `${prefix}/${slug}`;
 }
 
@@ -167,7 +167,7 @@ async function listCatalogExams(db, lang) {
       e.id
   `).bind(lang, lang, lang, lang).all();
 
-  return result.results || [];
+  return (result.results || []).filter(e => lang !== "es" || e.supported_languages?.split(",").includes("es"));
 }
 
 async function getQuestionRows(db, examId, lang, topicSlug = null) {
@@ -681,6 +681,7 @@ const SITEMAP_ORIGIN = "https://examhere.com";
 const SITEMAP_LANGS = [
   { code: "en", prefix: "" },
   { code: "fr", prefix: "/fr" },
+  { code: "es", prefix: "/es" },
   { code: "zh-CN", prefix: "/zh" },
   { code: "zh-TW", prefix: "/zh-tw" }
 ];
@@ -711,7 +712,7 @@ async function sitemapResponse(db) {
     const lang = SITEMAP_LANGS.find(item => item.code === row.language_code);
     if (lang && /^[a-z0-9-]+$/.test(row.slug)) {
       urls.push(`${SITEMAP_ORIGIN}${lang.prefix}/${row.slug}`);
-      for (const categoryLang of SITEMAP_LANGS) urls.push(`${SITEMAP_ORIGIN}${categoryLang.prefix}/${categoryPath(row.category_slug)}`);
+      for (const categoryLang of SITEMAP_LANGS) if (categoryLang.code !== "es" || row.language_code === "es") urls.push(`${SITEMAP_ORIGIN}${categoryLang.prefix}/${categoryPath(row.category_slug)}`);
     }
   }
   const unique = [...new Set(urls)];
@@ -733,11 +734,13 @@ const SEO_ORIGIN = "https://examhere.com";
 const SEO_LANGS = [
   { code: "en", prefix: "", hreflang: "en" },
   { code: "fr", prefix: "/fr", hreflang: "fr" },
+  { code: "es", prefix: "/es", hreflang: "es" },
   { code: "zh-CN", prefix: "/zh", hreflang: "zh-CN" },
   { code: "zh-TW", prefix: "/zh-tw", hreflang: "zh-TW" }
 ];
 const SEO_HOME = {
   en: ["ExamHere – Free Online Practice Tests Worldwide", "Prepare for your next exam with free online practice questions. Explore driver’s license, citizenship, professional certification and other exams by country and region."],
+  es: ["ExamHere – Exámenes de práctica gratuitos", "Prepárate con preguntas gratuitas para el examen de conducir y otros exámenes."],
   fr: ["ExamHere – Tests pratiques gratuits en ligne", "Préparez votre examen avec des questions gratuites : permis de conduire, citoyenneté, certifications professionnelles et autres examens, par pays et région."],
   "zh-CN": ["ExamHere – 全球免费在线考试练习", "通过免费在线练习题准备驾照笔试、入籍考试、职业资格及其他考试，按国家和地区查找备考资源。"],
   "zh-TW": ["ExamHere – 全球免費線上考試練習", "透過免費線上練習題準備駕照筆試、入籍考試、職業資格及其他考試，依國家和地區查找備考資源。"]
@@ -831,11 +834,11 @@ const worker = {
     // Only public HTML routes and sitemap share GET handling with HEAD.
     if (request.method === "HEAD" && (url.pathname === "/" ||
         url.pathname === "/sitemap.xml" ||
-        /^\/(?:(?:fr|zh|zh-tw)\/)?[a-z0-9-]+\/?$/.test(url.pathname))) {
+        /^\/(?:(?:es|fr|zh|zh-tw)\/)?[a-z0-9-]+\/?$/.test(url.pathname))) {
       const response = await worker.fetch(new Request(request, { method: "GET" }), env);
       return new Response(null, { status: response.status, statusText: response.statusText, headers: response.headers });
     }
-    if (request.method === "GET" && ["/fr", "/zh", "/zh-tw"].includes(url.pathname)) {
+    if (request.method === "GET" && ["/es", "/fr", "/zh", "/zh-tw"].includes(url.pathname)) {
       url.pathname += "/";
       return Response.redirect(url.toString(), 301);
     }
@@ -920,7 +923,8 @@ const worker = {
       // Handle localized homepage URLs.
       if (
         request.method === "GET" &&
-        (url.pathname === "/fr" ||
+        (url.pathname === "/es" || url.pathname === "/es/" ||
+          url.pathname === "/fr" ||
           url.pathname === "/fr/" ||
           url.pathname === "/zh" ||
           url.pathname === "/zh/" ||
@@ -930,7 +934,7 @@ const worker = {
         const assetUrl = new URL(request.url);
         assetUrl.pathname = "/";
 
-        const lang = url.pathname.startsWith("/fr") ? "fr" :
+        const lang = url.pathname.startsWith("/es") ? "es" : url.pathname.startsWith("/fr") ? "fr" :
           url.pathname.startsWith("/zh-tw") ? "zh-TW" : "zh-CN";
         const [title, description] = SEO_HOME[lang];
         const metadata = seoHead({
@@ -955,6 +959,7 @@ const worker = {
         let examSlug = null;
         let routeLang = "en";
 
+        const spanishMatch = url.pathname.match(/^\/es\/([a-z0-9-]+)\/?$/);
         const frenchMatch = url.pathname.match(/^\/fr\/([a-z0-9-]+)\/?$/);
 
         const simplifiedMatch = url.pathname.match(
@@ -969,7 +974,9 @@ const worker = {
           /^\/([a-z0-9-]+)\/?$/
         );
 
-        if (frenchMatch) {
+        if (spanishMatch) {
+          examSlug = spanishMatch[1]; routeLang = "es";
+        } else if (frenchMatch) {
           examSlug = frenchMatch[1];
           routeLang = "fr";
         } else if (simplifiedMatch) {
@@ -990,7 +997,7 @@ const worker = {
             const c = categoryCopy(routeLang), i = CATEGORY_PATHS.indexOf(examSlug);
             const canonical = SEO_ORIGIN + seoPath(routeLang, examSlug);
             const metadata = seoHead({lang: routeLang, title: c.titles[i] + ' | ExamHere', description: c.descriptions[i], canonical,
-              alternates: SEO_LANGS.filter(() => exams.length).map(l => ({code:l.code,url:SEO_ORIGIN+seoPath(l.code,examSlug)}))});
+              alternates: SEO_LANGS.filter(l => exams.length && (l.code !== "es" || exams.some(e => e.supported_languages?.split(",").includes("es")))).map(l => ({code:l.code,url:SEO_ORIGIN+seoPath(l.code,examSlug)}))});
             metadata.canonical = canonical;
             metadata.noindex = !exams.length;
             // Temporarily hide official study resources pending UI redesign.
@@ -1003,6 +1010,7 @@ const worker = {
             return seoHtmlResponse(await env.ASSETS.fetch(new Request(assetUrl, request)), metadata);
           }
           const policy = await examLanguagePolicy(env.DB, examSlug);
+          if (routeLang === "es" && !policy?.supported.includes("es")) return new Response("Not found", {status:404});
           const questionLang = policy?.supported.includes(routeLang) ? routeLang : policy?.fallback;
           if (policy && !questionLang) return json({ error: 'No public languages available' }, 404);
           const exam = questionLang ? await getPublishedExam(env.DB)

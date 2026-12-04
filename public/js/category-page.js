@@ -1,7 +1,7 @@
 import { getLanguage, setLanguageSelect } from './common.js';
 const lang = getLanguage();
 setLanguageSelect(lang);
-const home = ({en:'/',fr:'/fr','zh-CN':'/zh','zh-TW':'/zh-tw'})[lang];
+const home = ({en:'/',fr:'/fr',es:'/es','zh-CN':'/zh','zh-TW':'/zh-tw'})[lang];
 for (const link of document.querySelectorAll('.site-header .brand,.footer-logo')) link.href = home;
 const country=document.querySelector('#category-country'), region=document.querySelector('#category-region'), search=document.querySelector('#category-search');
 if(country&&region&&search){

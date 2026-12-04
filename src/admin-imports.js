@@ -102,7 +102,7 @@ async function translateInChunks(texts, language, env) {
 }
 
 async function translateRecords(records, env, errors, enabledLanguages) {
-  for (const language of ["zh-CN", "zh-TW", "fr"]) {
+  for (const language of ["zh-CN", "zh-TW", "fr", "es"]) {
     if (!enabledLanguages.has(language)) continue;
     const tasks = [];
 
@@ -208,13 +208,14 @@ function normalizeQuestion(row, index) {
         text: clean(row.questionZhTw),
         source: "manual"
       },
-      fr: { text: clean(row.questionFr), source: "manual" }
+      fr: { text: clean(row.questionFr), source: "manual" },
+      es: { text: clean(row.questionEs), source: "manual" }
     },
     explanationTranslations: {
       en: clean(row.explanationEn),
       "zh-CN": clean(row.explanationZhCn),
       "zh-TW": clean(row.explanationZhTw),
-      fr: clean(row.explanationFr)
+      fr: clean(row.explanationFr), es: clean(row.explanationEs)
     },
     options: []
   };
@@ -240,7 +241,8 @@ function normalizeOption(row, index) {
         text: clean(row.optionZhTw),
         source: "manual"
       },
-      fr: { text: clean(row.optionFr), source: "manual" }
+      fr: { text: clean(row.optionFr), source: "manual" },
+      es: { text: clean(row.optionEs), source: "manual" }
     }
   };
 }
@@ -572,6 +574,10 @@ async function importQuestions(request, env) {
       }
     }
 
+    if (!enabledLanguages.has("es")) {
+      record.questionTranslations.es = { text: "", source: "machine" };
+      for (const option of record.options) option.translations.es = { text: "", source: "machine" };
+    }
     if (!enabledLanguages.has("fr")) {
       record.questionTranslations.fr = { text: "", source: "machine" };
       for (const option of record.options) {
@@ -634,7 +640,7 @@ async function importQuestions(request, env) {
 
         const questionTranslationStatements = [];
 
-        for (const language of ["en", "zh-CN", "zh-TW", "fr"]) {
+        for (const language of ["en", "zh-CN", "zh-TW", "fr", "es"]) {
           if (!enabledLanguages.has(language)) continue;
 
           const translation = record.questionTranslations[language];
@@ -683,7 +689,7 @@ async function importQuestions(request, env) {
           const stagingOptionId = optionResult.meta.last_row_id;
           const optionTranslationStatements = [];
 
-          for (const language of ["en", "zh-CN", "zh-TW", "fr"]) {
+          for (const language of ["en", "zh-CN", "zh-TW", "fr", "es"]) {
             if (!enabledLanguages.has(language)) continue;
 
             const translation = option.translations[language];

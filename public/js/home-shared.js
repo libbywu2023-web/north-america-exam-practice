@@ -1,5 +1,6 @@
 import { getCountryFlag } from "./common.js";
 const homeCopy = {
+  es: {"heroTitle": "Exámenes de práctica gratuitos en línea", "heroSlogan": "Practica. Prepárate. Aprueba.", "heroDescription": "Prepárate para tu examen con preguntas gratuitas de conducción, ciudadanía y certificación profesional.", "searchPlaceholder": "Buscar exámenes...", "searchAria": "Buscar exámenes", "searchButton": "Buscar", "categoryAll": "Todos los exámenes", "categoryDriving": "Exámenes de conducir", "categoryImmigration": "Ciudadanía e inmigración", "categoryProfessional": "Certificación profesional", "categoryOther": "Otros exámenes", "footerDescription": "Recursos gratuitos de preparación para exámenes.", "about": "Acerca de", "privacy": "Política de privacidad", "contact": "Contacto", "footerNav": "Información", "disclaimer": "ExamHere es un recurso educativo independiente, sin afiliación gubernamental.", "copyright": "© 2026 ExamHere. Todos los derechos reservados.", "brandHome": "Inicio de ExamHere", "pageTitle": "ExamHere – Exámenes de práctica gratuitos", "metaDescription": "Prepárate con preguntas gratuitas.", "categoryHeading": "Explora por categoría", "categoryIntro": "Elige una categoría.", "showAll": "Ver todos los exámenes ↓", "countryHeading": "Exámenes por país", "countryIntro": "Encuentra exámenes por país y región.", "popularHeading": "Exámenes populares", "popularIntro": "Practica a tu ritmo.", "preparationHeading": "Cómo prepararte", "prep1Title": "Conoce el formato", "prep1Text": "Consulta los requisitos oficiales.", "prep2Title": "Practica", "prep2Text": "Responde preguntas de práctica.", "prep3Title": "Repasa", "prep3Text": "Revisa las respuestas y explicaciones.", "faqHeading": "Preguntas frecuentes", "faq1q": "¿Son gratuitos?", "faq1a": "Sí, las preguntas disponibles son gratuitas.", "faq2q": "¿Debo registrarme?", "faq2a": "No necesitas una cuenta.", "faq3q": "¿Son preguntas oficiales?", "faq3a": "No. Consulta los requisitos de la autoridad correspondiente.", "faq4q": "¿Qué exámenes están disponibles?", "faq4a": "Consulta el catálogo.", "faq5q": "¿Qué idiomas se ofrecen?", "faq5a": "Los idiomas disponibles varían según el examen."},
   fr: {
     heroTitle: "Tests de préparation gratuits aux examens du monde entier",
     heroSlogan: "Pratiquez. Préparez-vous. Réussissez.",
@@ -79,6 +80,7 @@ Object.assign(homeCopy["zh-CN"], {"categoryHeading": "按考试类别浏览免�
 Object.assign(homeCopy["zh-TW"], {"categoryHeading": "依考試類別瀏覽免費練習題", "categoryIntro": "探索駕照筆試、入籍考試、職業資格認證及其他標準化考試。選擇類別，依國家和地區瀏覽已上線的練習題。", "showAll": "查看全部考試練習 ↓", "countryHeading": "依國家瀏覽考試練習", "countryIntro": "依國家、省份和州尋找免費練習題，選擇考試開始準備。", "popularHeading": "熱門考試練習", "popularIntro": "選擇已發布的考試，依照自己的步調練習。", "preparationHeading": "如何準備考試", "prep1Title": "了解考試形式", "prep1Text": "先查看官方考試題型、時間限制、及格分數和考試範圍。", "prep2Title": "透過練習題準備", "prep2Text": "使用線上練習題熟悉知識點和考試題型。", "prep3Title": "複習並進步", "prep3Text": "查看答案與解析，找出薄弱環節並重複練習。", "faqHeading": "常見問題", "faq1q": "練習題免費嗎？", "faq1a": "是的，網站提供的線上練習題可以免費使用。", "faq2q": "需要註冊帳號嗎？", "faq2a": "不需要註冊帳號即可開始練習。", "faq3q": "這些是官方考試原題嗎？", "faq3a": "不是。這些是獨立的學習資源，並非官方考試題目。最新考試要求請以主管機關公布的資訊為準。", "faq4q": "目前可以練習哪些考試？", "faq4a": "請查看上方國家目錄，了解已上線的駕考和入籍考試練習。其他類別將陸續增加。", "faq5q": "支援哪些語言？", "faq5a": "網站支援英語、法語、簡體中文和繁體中文；各考試可用語言可能不同。"});
 Object.assign(homeCopy["fr"], {"categoryHeading": "Explorer les tests gratuits par catégorie", "categoryIntro": "Découvrez les examens de conduite, de citoyenneté, les certifications professionnelles et autres tests. Sélectionnez une catégorie pour découvrir les examens disponibles.", "showAll": "Voir tous les tests pratiques ↓", "countryHeading": "Explorer les examens par pays", "countryIntro": "Trouvez des tests gratuits par pays et région. Sélectionnez un examen pour commencer.", "popularHeading": "Tests populaires", "popularIntro": "Choisissez un test disponible et entraînez-vous à votre rythme.", "preparationHeading": "Comment préparer votre examen", "prep1Title": "Connaître le format", "prep1Text": "Consultez le format officiel, la durée, le seuil de réussite et les sujets abordés.", "prep2Title": "S’entraîner avec des questions", "prep2Text": "Utilisez des questions en ligne pour vous familiariser avec les sujets et les types de questions.", "prep3Title": "Réviser et progresser", "prep3Text": "Vérifiez les réponses et les explications, puis travaillez vos points faibles.", "faqHeading": "Questions fréquentes", "faq1q": "Les tests sont-ils gratuits ?", "faq1a": "Oui. Les questions d’entraînement disponibles sont gratuites.", "faq2q": "Dois-je créer un compte ?", "faq2a": "Non, aucun compte n’est nécessaire pour commencer.", "faq3q": "S’agit-il de questions officielles ?", "faq3a": "Non. Ce sont des ressources pédagogiques indépendantes et non des questions officielles. Consultez les autorités compétentes pour les exigences actuelles.", "faq4q": "Quels examens sont disponibles ?", "faq4a": "Consultez la liste par pays ci-dessus pour voir les tests de conduite et de citoyenneté disponibles.", "faq5q": "Quelles langues sont proposées ?", "faq5a": "Le site propose l’anglais, le français, le chinois simplifié et le chinois traditionnel. Les langues disponibles varient selon l’examen."});
 const benefitCopy = {
+  es: ["Práctica gratuita", "Sin registro", "Varios idiomas", "English · Español · Français · 中文", "Varios tipos de examen", "Conducción · Ciudadanía · Certificación", "Estudia cuando quieras", "En computadora, tableta o celular"],
   en: ["Free Practice Tests", "No registration required", "Multilingual Support", "English · Français · 中文", "Multiple Exam Types", "Driving · Citizenship · Certification", "Study Anytime", "On desktop, tablet or mobile"],
   "zh-CN": ["免费练习题", "无需注册", "多语言支持", "英语 · 法语 · 中文", "多种考试类型", "驾考 · 入籍 · 职业资格", "随时学习", "支持电脑、平板和手机"],
   "zh-TW": ["免費練習題", "無需註冊", "多語言支援", "英語 · 法語 · 中文", "多種考試類型", "駕考 · 入籍 · 職業資格", "隨時學習", "支援電腦、平板和手機"],
@@ -110,6 +112,7 @@ const homeIconPaths = {
 };
 
 const categoryDescriptions = {
+  es: ["Practica las reglas de tránsito y señales.", "Prepárate para ciudadanía.", "Practica para certificaciones profesionales.", "Explora otros exámenes."],
   fr: ["Préparez le permis de conduire, les tests théoriques G1, ICBC et CDL : signalisation et sécurité routière.", "Préparez les tests de citoyenneté : histoire, gouvernement, droits et responsabilités civiques.", "Explorez les examens de certification, de permis professionnels et de sécurité au travail.", "Découvrez les tests de permis de navigation, de sécurité alimentaire et autres examens de connaissances."],
   en: ["Free driver's license and driving licence practice tests, including learner’s permit, G1, ICBC and CDL knowledge tests. Study road signs and road rules.", "Prepare for citizenship and naturalization tests. Study history, government, civic rights and responsibilities.", "Explore professional certification, occupational licensing and workplace safety exams.", "Explore boating licence, food safety and other knowledge-based practice tests."],
   "zh-CN": ["免费驾照笔试模拟题，涵盖学习驾照、G1、ICBC、CDL 等理论考试，练习交通标志和道路规则。", "准备入籍考试，学习历史、政府、公民权利与责任。", "探索职业资格认证、职业执照及工作场所安全考试。", "探索船舶驾照、食品安全及其他知识类考试练习。"],
@@ -118,42 +121,49 @@ const categoryDescriptions = {
 
 const labels = {
   loading: {
+    es: "Cargando exámenes...",
     fr: "Chargement des examens...",
     en: "Loading exams...",
     "zh-CN": "正在加载考试目录...",
     "zh-TW": "正在載入考試目錄..."
   },
   noResults: {
+    es: "No se encontraron exámenes.",
     fr: "Aucun examen correspondant.",
     en: "No matching exams found.",
     "zh-CN": "没有找到匹配的考试。",
     "zh-TW": "沒有找到符合的考試。"
   },
   loadError: {
+    es: "No se pudo cargar el catálogo.",
     fr: "Impossible de charger les examens. Veuillez réessayer.",
     en: "Unable to load the exam catalog. Please try again later.",
     "zh-CN": "暂时无法加载考试目录，请稍后再试。",
     "zh-TW": "暫時無法載入考試目錄，請稍後再試。"
   },
     viewMore: {
+    es: "Ver más exámenes",
     fr: "Voir plus d’examens",
     en: "View more exams",
     "zh-CN": "查看更多考试",
     "zh-TW": "查看更多考試"
   },
   viewLess: {
+    es: "Ver menos exámenes",
     fr: "Voir moins d’examens",
     en: "View fewer exams",
     "zh-CN": "收起考试",
     "zh-TW": "收起考試"
   },
   otherCountries: {
+    es: "Otros países",
     fr: "Autres pays",
     en: "Other Countries",
     "zh-CN": "其他国家",
     "zh-TW": "其他國家"
   },
   otherCountriesDescription: {
+    es: "Se añadirán más países y recursos.",
     fr: "D’autres pays et ressources seront ajoutés.",
     en: "More countries and exam resources will be added.",
     "zh-CN": "我们将陆续添加更多国家和考试资源。",
@@ -181,6 +191,7 @@ function matchesCategory(exam, slug) {
 }
 
 const browseCopy = {
+  es: ["Comenzar práctica", "Elige una categoría", "Selecciona una categoría para practicar gratis.", "Ver exámenes", "examen", "exámenes"],
   en: ['Start Practicing', 'Choose Your Exam Category', 'Select a category below to find your exam and start practicing for free.', 'View Exams', 'exam', 'exams'],
   fr: ['Commencer à s’entraîner', 'Choisissez votre catégorie d’examen', 'Sélectionnez une catégorie pour trouver votre examen et vous entraîner gratuitement.', 'Voir les examens', 'examen', 'examens'],
   'zh-CN': ['开始练习', '选择考试类别', '选择下方的考试类别，找到你的考试并开始免费练习。', '查看考试', '项考试', '项考试'],

@@ -85,7 +85,7 @@ function renderCategories() {
   categoryDefinitions.slice(1).forEach((category, index) => {
     const count = allExams.filter(exam => matchesCategory(exam, category.slug)).length;
     const button = createElement("a", "category-filter");
-    const prefix = { en: "", fr: "/fr", "zh-CN": "/zh", "zh-TW": "/zh-tw" }[lang] || "";
+    const prefix = { en: "", fr: "/fr", es: "/es", "zh-CN": "/zh", "zh-TW": "/zh-tw" }[lang] || "";
     button.href = `${prefix}/${["driving-tests", "citizenship-tests", "professional-certification", "other-exams"][index]}`;
     button.dataset.category = category.slug;
     const symbol = homeIcon(["car", "id", "briefcase", "grid"][index], "category-symbol");
@@ -105,6 +105,7 @@ const clearFilterButton = document.querySelector("#catalog-clear-filter");
 const countryBrowser = document.querySelector(".country-browser");
 const filterCopy = {
   en: { showing: "Showing:", exams: "exams", oneExam: "exam", clear: "Clear filter", search: "Search results" },
+  es: { showing:"Mostrando:", exams:"exámenes", oneExam:"examen", clear:"Borrar filtro", search:"Resultados de búsqueda" },
   fr: { showing: "Affichage :", exams: "examens", oneExam: "examen", clear: "Effacer le filtre", search: "Résultats de recherche" },
   "zh-CN": { showing: "当前筛选：", exams: "项考试", oneExam: "项考试", clear: "清除筛选", search: "搜索结果" },
   "zh-TW": { showing: "目前篩選：", exams: "項考試", oneExam: "項考試", clear: "清除篩選", search: "搜尋結果" }
@@ -162,7 +163,8 @@ function createExamLink(exam) {
 
   const slug = encodeURIComponent(exam.slug);
 
-  if (lang === 'fr') link.href = `/fr/${slug}`;
+  if (lang === 'es') link.href = `/es/${slug}`;
+  else if (lang === 'fr') link.href = `/fr/${slug}`;
   else if (lang === 'zh-CN') link.href = `/zh/${slug}`;
   else if (lang === 'zh-TW') link.href = `/zh-tw/${slug}`;
   else link.href = `/${slug}`;

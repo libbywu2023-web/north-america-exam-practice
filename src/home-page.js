@@ -30,7 +30,7 @@ export function renderHome(html, lang, exams, path, escape) {
     .replace('<div id="popular-exams" class="popular-grid"></div>',()=>`<div id="popular-exams" class="popular-grid">${popular}</div>`)
     .replace(/(<([a-z][\w-]*)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)[^<]*(<\/\2>)/g,(full,open,tag,key,close)=>copy[key]?open+escape(copy[key])+close:full)
     .replace(/(<[^>]*data-i18n-placeholder="([^"]+)"[^>]*>)/g,(full,tag,key)=>copy[key]?tag.replace(/placeholder="[^"]*"/,()=>`placeholder="${escape(copy[key])}"`):full)
-    .replace('Global Exam Practice</span>',()=>escape(({en:'Global Exam Practice',fr:'Préparation aux examens','zh-CN':'全球考试练习平台','zh-TW':'全球考試練習平台'})[lang])+'</span>')
+    .replace('Global Exam Practice</span>',()=>escape(({en:'Global Exam Practice',fr:'Préparation aux examens',es:'Preparación para exámenes','zh-CN':'全球考试练习平台','zh-TW':'全球考試練習平台'})[lang])+'</span>')
     .replace(`<option value="${lang}">`,`<option value="${lang}" selected>`)
     .replace('<section class="popular-section"', popular ? '<section class="popular-section"' : '<section hidden class="popular-section"')
     .replace('</body>',()=>`<script type="application/json" id="home-catalog-data">${snapshot}</script></body>`);
